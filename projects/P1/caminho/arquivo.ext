@@ -1,0 +1,10 @@
+` e implementando todas as funcionalidades exigidas para o Front-end (Shadcn/ui + Tailwind, Dark Mode Premium) e Back-end (Go, PostgreSQL com validações, segurança e paginação).
+
+Vamos começar com a criação da estrutura do **Front-end** e seus arquivos, incluindo os componentes Shadcn/UI e a configuração do Dark Mode Premium.
+
+---
+
+### **Fase 1: Configuração do Front-end (Next.js, Shadcn/UI, Tailwind CSS)**
+
+Primeiro, vou configurar o ambiente Next.js com Tailwind CSS e Shadcn/UI. Para isso, criarei os arquivos de configuração e a estrutura básica.
+

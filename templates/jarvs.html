@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartNexus | JARVS Direct Link</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        :root {
+            --ceo-font-size: 13px;
+        }
+        .ceo-bubble {
+            font-size: var(--ceo-font-size) !important;
+            font-weight: 400;
+            line-height: 1.6 !important;
+            white-space: pre-wrap;
+        }
+
+        .bento-island {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 1);
+            border-radius: 1rem;
+        }
+        .jarvs-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+        @keyframes pulse-blue {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.05); }
+        }
+        .ai-pulse {
+            animation: pulse-blue 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 h-screen flex flex-col overflow-hidden">
+    
+    <!-- Navbar -->
+    <header class="h-14 border-b border-white/5 flex items-center justify-between px-8 bg-black/40 backdrop-blur-xl z-50">
+        <div class="flex items-center gap-10">
+            <div class="font-bold text-lg tracking-tighter text-emerald-500">SMART<span class="text-white">NEXUS</span> <span class="text-[8px] text-slate-600 ml-1 font-mono tracking-normal">V0.1.0</span></div>
+            <div class="flex items-center gap-4 px-4 border-l border-white/10 ml-2">
+                <span class="text-[9px] font-mono text-slate-500 uppercase">Active Unit:</span>
+                <select onchange="window.location.href='/select-project?id=' + this.value" 
+                        class="bg-white/5 border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono text-emerald-400 outline-none focus:border-emerald-500/50">
+                    {{$currentID := .ProjectID}}
+                    {{range .AllProjects}}
+                    <option value="{{.ID}}" {{if eq .ID $currentID}}selected{{end}}>{{.Name}} ({{.ID}})</option>
+                    {{end}}
+                </select>
+                <a href="/projects" class="text-slate-600 hover:text-emerald-500" title="Gerenciar Projetos">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </a>
+            </div>
+            <nav class="hidden md:flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-slate-500">
+                <a href="/" class="hover:text-emerald-400 transition-colors">War Room</a>
+                <a href="/projects" class="hover:text-emerald-400 transition-colors">Projetos</a>
+                <a href="/employees" class="hover:text-emerald-400 transition-colors">Funcionários</a>
+                <a href="/jarvs" class="hover:text-blue-400 transition-colors text-blue-400">JARVS</a>
+                <a href="/settings" class="hover:text-emerald-400 transition-colors">Configurações</a>
+            </nav>
+        </div>
+        <div class="text-[10px] font-mono text-slate-600 uppercase tracking-widest hidden lg:block">
+            System Status: <span class="text-emerald-500 animate-pulse">Online</span>
+        </div>
+    </header>
+    
+    <main class="flex-1 p-4 grid grid-cols-12 gap-4 overflow-hidden bg-black">
+        
+        <!-- Esquerda: Configurações do JARVS -->
+        <aside class="col-span-4 flex flex-col gap-6">
+            <section class="bento-island p-6 flex flex-col gap-4 border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.05)]">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-blue-400">JARVS Protocol Control</h2>
+                    <div class="flex items-center gap-2">
+                        <span id="jarvs-status-text" class="text-[9px] font-mono {{if .JarvsEnabled}}text-emerald-500{{else}}text-rose-500{{end}} uppercase font-bold">
+                            {{if .JarvsEnabled}}Active{{else}}Offline{{end}}
+                        </span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="jarvs-toggle" 
+                                   {{if .JarvsEnabled}}checked{{end}}
+                                   onclick="toggleJarvsProtocol(this.checked)"
+                                   class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-[10px] font-mono p-2 bg-white/5 rounded-lg border border-white/5">
+                        <span class="text-slate-500 italic">Intervenção Automática</span>
+                        <span id="awareness-team" class="font-bold {{if .JarvsEnabled}}text-emerald-500{{else}}text-slate-700{{end}}">
+                            {{if .JarvsEnabled}}LINKED{{else}}DISABLED{{end}}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-mono p-2 bg-white/5 rounded-lg border border-white/5">
+                        <span class="text-slate-500 italic">Monitoramento Core</span>
+                        <span id="awareness-ceo" class="font-bold {{if .JarvsEnabled}}text-emerald-500{{else}}text-slate-700{{end}}">
+                            {{if .JarvsEnabled}}LINKED{{else}}DISABLED{{end}}
+                        </span>
+                    </div>
+                </div>
+
+                <script>
+                    function toggleJarvsProtocol(enabled) {
+                        fetch('/toggle-jarvs?enabled=' + enabled);
+                        const statusText = document.getElementById('jarvs-status-text');
+                        const teamText = document.getElementById('awareness-team');
+                        const ceoText = document.getElementById('awareness-ceo');
+                        
+                        if (enabled) {
+                            statusText.innerText = 'Active';
+                            statusText.className = 'text-[9px] font-mono text-emerald-500 uppercase font-bold';
+                            teamText.innerText = 'LINKED';
+                            teamText.className = 'font-bold text-emerald-500';
+                            ceoText.innerText = 'LINKED';
+                            ceoText.className = 'font-bold text-emerald-500';
+                        } else {
+                            statusText.innerText = 'Offline';
+                            statusText.className = 'text-[9px] font-mono text-rose-500 uppercase font-bold';
+                            teamText.innerText = 'DISABLED';
+                            teamText.className = 'font-bold text-slate-700';
+                            ceoText.innerText = 'DISABLED';
+                            ceoText.className = 'font-bold text-slate-700';
+                        }
+                    }
+                </script>
+            </section>
+
+            <section class="flex-1 bento-island p-6 flex flex-col">
+                <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-blue-400 mb-4">Core Personality (System Prompt)</h2>
+                <textarea class="flex-1 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-4 text-[12px] font-mono text-blue-100 placeholder:text-slate-700 outline-none focus:border-blue-500/50 transition-all resize-none"
+                          hx-post="/update-jarvs-prompt"
+                          name="prompt"
+                          hx-trigger="keyup changed delay:1s"
+                          placeholder="Defina a personalidade do JARVS...">{{.JarvsPrompt}}</textarea>
+                <div class="mt-4 flex items-center gap-2 text-[9px] text-slate-600 font-mono">
+                    <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                    Integrated Awareness Logic Active
+                </div>
+            </section>
+        </aside>
+
+        <!-- Direita: Chat Direto -->
+        <section class="col-span-8 bento-island flex flex-col overflow-hidden jarvs-glow relative group">
+            <div class="p-6 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center ai-pulse">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full shadow-[0_0_10px_rgba(59,130,246,1)]"></div>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-white tracking-tight">JARVS Direct Link</h1>
+                        <p class="text-[9px] text-blue-400 uppercase tracking-widest font-mono">Encrypted / Peer-to-Peer</p>
+                    </div>
+                </div>
+                <!-- Font Controls -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="changeFontSize(-1)" class="w-6 h-6 flex items-center justify-center rounded bg-white/5 border border-white/5 hover:bg-blue-500/20 hover:border-blue-500/30 text-[9px] text-slate-500 hover:text-blue-400 transition-all font-mono">-A</button>
+                    <button onclick="changeFontSize(1)" class="w-6 h-6 flex items-center justify-center rounded bg-white/5 border border-white/5 hover:bg-blue-500/20 hover:border-blue-500/30 text-[9px] text-slate-500 hover:text-blue-400 transition-all font-mono">+A</button>
+                </div>
+            </div>
+
+            <div id="jarvs-chat-stream" class="flex-1 p-8 overflow-y-auto space-y-6"
+                 hx-get="/updates" hx-trigger="every 1.5s" hx-swap="none">
+                {{range .Messages}}
+                    {{if eq .Room "jarvs"}}
+                    <div class="flex flex-col {{if eq .Agent "CEO"}}items-end{{else}}items-start{{end}}">
+                        <div class="flex items-center gap-2 mb-1.5 {{if eq .Agent "CEO"}}flex-row-reverse{{end}}">
+                            <span class="text-[9px] font-bold uppercase tracking-widest {{if eq .Agent "CEO"}}text-slate-500{{else}}text-blue-500{{end}}">{{.Agent}}</span>
+                            <span class="text-[7px] font-mono opacity-20">{{.Time}}</span>
+                        </div>
+                        <div class="max-w-[70%] {{if eq .Agent "CEO"}}bg-slate-800/40 border-slate-700/50 text-slate-300{{else}}bg-blue-600/10 border-blue-500/20 text-blue-50{{end}} p-4 rounded-2xl border text-[13px] leading-relaxed">
+                            {{.Content}}
+                        </div>
+                    </div>
+                    {{end}}
+                {{end}}
+            </div>
+
+            <!-- Botão de Scroll JARVS -->
+            <button onclick="scrollToBottom('jarvs-chat-stream')" 
+                    class="absolute bottom-32 right-6 bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 p-2 rounded-full border border-blue-500/30 transition-all opacity-0 group-hover:opacity-100 z-50 shadow-lg shadow-black/50 overflow-hidden">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </button>
+
+            <div class="p-6 bg-black/40 border-t border-white/5">
+                <div class="relative flex items-center">
+                    <input type="text" 
+                           name="prompt" 
+                           placeholder="Mande uma mensagem direta para o JARVS..." 
+                           class="w-full bg-slate-950 border border-slate-800 rounded-2xl py-5 px-6 text-sm text-white focus:border-blue-500 outline-none transition-all placeholder:text-slate-700 font-mono"
+                           hx-post="/jarvs-command" 
+                           hx-trigger="keyup[key=='Enter']" 
+                           hx-swap="none"
+                           hx-on::after-request="this.value=''">
+                    <div class="absolute right-6 flex items-center gap-2 opacity-30">
+                        <span class="text-[10px] font-mono">DIRECT LINK ACTIVE</span>
+                        <div class="w-1 h-1 bg-blue-500 rounded-full animate-ping"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function changeFontSize(delta) {
+            const root = document.documentElement;
+            const current = parseInt(getComputedStyle(root).getPropertyValue('--ceo-font-size') || 13);
+            const next = Math.max(8, Math.min(20, current + delta));
+            root.style.setProperty('--ceo-font-size', next + 'px');
+            localStorage.setItem('ceo-font-size', next);
+        }
+
+        function scrollToBottom(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        if(localStorage.getItem('ceo-font-size')) {
+            document.documentElement.style.setProperty('--ceo-font-size', localStorage.getItem('ceo-font-size') + 'px');
+        }
+
+        document.body.addEventListener('htmx:beforeSwap', function(evt) {
+            const el = document.getElementById('jarvs-chat-stream');
+            if (el) {
+                const isAtBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 100;
+                el.dataset.wasAtBottom = isAtBottom;
+                el.dataset.prevScrollTop = el.scrollTop;
+            }
+        });
+
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            const el = document.getElementById('jarvs-chat-stream');
+            if (el) {
+                if (el.dataset.wasAtBottom === 'true') {
+                    el.scrollTo({ top: el.scrollHeight, behavior: 'auto' });
+                } else {
+                    el.scrollTop = parseInt(el.dataset.prevScrollTop || 0);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

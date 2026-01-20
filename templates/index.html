@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartNexus War Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; font-weight: 400; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .bento-island {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 1);
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .bento-island:hover {
+            border-color: rgba(51, 65, 85, 1);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(16, 185, 129, 0.05);
+        }
+
+        .led-pulse {
+            animation: led-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes led-pulse {
+            0%, 100% { opacity: 1; filter: brightness(1.2) drop-shadow(0 0 4px currentColor); }
+            50% { opacity: 0.4; filter: brightness(0.8); }
+        }
+
+        .chat-line {
+            /* Removendo animação que causava flickering a cada 1.5s */
+        }
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        :root {
+            --ceo-font-size: 13px;
+        }
+        .ceo-bubble {
+            font-size: var(--ceo-font-size) !important;
+            font-weight: 400; /* Garante que o texto não fique em negrito por padrão */
+            letter-spacing: 0.01em;
+            word-spacing: 0.05em;
+            line-height: 1.6 !important;
+            white-space: pre-wrap; /* Preservar quebras de linha */
+        }
+        
+        .team-message {
+            white-space: pre-wrap;
+        }
+
+        .collapsed {
+            height: 44px !important;
+            min-height: 44px !important;
+            flex: none !important;
+        }
+        .collapsed .box-content {
+            display: none !important;
+        }
+        .collapsed .arrow-toggle {
+            transform: rotate(-90deg);
+        }
+    </style>
+    <script>
+        function toggleBox(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('collapsed');
+            
+            // Persistir estado se desejar
+            const state = el.classList.contains('collapsed');
+            localStorage.setItem('collapsed-' + id, state);
+        }
+
+        function changeFontSize(delta) {
+            const root = document.documentElement;
+            const current = parseInt(getComputedStyle(root).getPropertyValue('--ceo-font-size') || 11);
+            const next = Math.max(8, Math.min(20, current + delta));
+            root.style.setProperty('--ceo-font-size', next + 'px');
+            localStorage.setItem('ceo-font-size', next);
+        }
+
+        function scrollToBottom(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        // Recuperar preferência ao carregar
+        if(localStorage.getItem('ceo-font-size')) {
+            document.documentElement.style.setProperty('--ceo-font-size', localStorage.getItem('ceo-font-size') + 'px');
+        }
+
+        window.onload = () => {
+            ['box-project', 'box-specs'].forEach(id => {
+                if(localStorage.getItem('collapsed-' + id) === 'true') {
+                    document.getElementById(id).classList.add('collapsed');
+                }
+            });
+        };
+
+        document.body.addEventListener('htmx:beforeSwap', function(evt) {
+            const targets = ['chat-stream', 'ceo-chat-stream'];
+            targets.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    // Detecta se está no fundo (margem de 100px)
+                    const isAtBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 100;
+                    el.dataset.wasAtBottom = isAtBottom;
+                    el.dataset.prevScrollTop = el.scrollTop;
+                }
+            });
+        });
+
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            const targets = ['chat-stream', 'ceo-chat-stream'];
+            targets.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (el.dataset.wasAtBottom === 'true') {
+                        // Se estava no fundo, mantém no fundo
+                        el.scrollTo({ top: el.scrollHeight, behavior: 'auto' });
+                    } else {
+                        // Se NÃO estava no fundo, restaura a posição exata
+                        el.scrollTop = parseInt(el.dataset.prevScrollTop || 0);
+                    }
+                }
+            });
+        });
+    </script>
+</head>
+<body class="bg-[#020617] text-slate-200 h-screen flex flex-col overflow-hidden">
+    
+    <!-- Navbar -->
+    <header class="h-14 border-b border-white/5 flex items-center justify-between px-8 bg-black/40 backdrop-blur-xl z-50">
+        <div class="flex items-center gap-10">
+            <div class="font-bold text-lg tracking-tighter text-emerald-500">SMART<span class="text-white">NEXUS</span> <span class="text-[8px] text-slate-600 ml-1 font-mono tracking-normal">V0.1.0</span></div>
+            <div class="flex items-center gap-4 px-4 border-l border-white/10 ml-2">
+                <span class="text-[9px] font-mono text-slate-500 uppercase">Active Unit:</span>
+                <select onchange="window.location.href='/select-project?id=' + this.value" 
+                        class="bg-white/5 border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono text-emerald-400 outline-none focus:border-emerald-500/50">
+                    {{$currentID := .ProjectID}}
+                    {{range .AllProjects}}
+                    <option value="{{.ID}}" {{if eq .ID $currentID}}selected{{end}}>{{.Name}} ({{.ID}})</option>
+                    {{end}}
+                </select>
+                <a href="/projects" class="text-slate-600 hover:text-emerald-500" title="Gerenciar Projetos">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </a>
+            </div>
+            <nav class="hidden md:flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-slate-500">
+                <a href="/" class="hover:text-emerald-400 transition-colors text-emerald-400">War Room</a>
+                <a href="/projects" class="hover:text-emerald-400 transition-colors">Projetos</a>
+                <a href="/employees" class="hover:text-emerald-400 transition-colors">Funcionários</a>
+                <a href="/jarvs" class="hover:text-blue-400 transition-colors">JARVS</a>
+                <a href="/settings" class="hover:text-emerald-400 transition-colors">Configurações</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="text-[10px] font-mono text-slate-600 uppercase tracking-widest hidden lg:block">
+                System Status: <span class="text-emerald-500 animate-pulse">Online</span>
+            </div>
+            <div id="cost-dashboard" class="flex items-center gap-4">
+                <!-- Injetado via OOB -->
+            </div>
+        </div>
+    </header>
+    
+    <main class="flex-1 p-4 grid grid-cols-12 gap-4 overflow-hidden bg-black">
+        
+        <!-- Esquerda: WAR ROOM (EQUIPE) -->
+        <section class="col-span-8 bento-island flex flex-col overflow-hidden relative group">
+            <div class="p-4 border-b border-white/5 bg-white/[0.02] flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-1.5 h-1.5 bg-blue-500 rounded-full led-pulse text-blue-500"></div>
+                    <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-blue-400">Tactical War Room / Network Active</h2>
+                </div>
+                <div id="status-badges" class="flex gap-6 items-center border-l border-white/5 pl-6">
+                    <!-- Injetado via OOB: Status da Equipe -->
+                    {{range .Team}}
+                    <div class="flex flex-col">
+                        <span class="text-[7px] text-slate-600 uppercase font-bold tracking-widest">{{.Name}}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[9px] font-mono {{.Color}}">{{.Status}}</span>
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+                <div class="flex gap-2">
+                    <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                    <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                    <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+                </div>
+            </div>
+            
+            <div id="chat-stream" class="flex-1 p-6 overflow-y-auto space-y-4" 
+                 hx-get="/updates" hx-trigger="every 1.5s" hx-swap="none">
+                {{range .Messages}}
+                    {{if eq .Room "team"}}
+                    <div class="chat-line mb-4 border-l border-white/10 pl-4 py-1 group/msg hover:border-emerald-500/30 transition-all">
+                        <div class="flex items-center gap-2 text-[9px] font-mono opacity-40 uppercase mb-1">
+                            <span class="{{.Color}} font-bold">{{.Agent}}</span>
+                            <span>[{{.Time}}]</span>
+                        </div>
+                        <div class="text-[12px] text-slate-300 leading-relaxed team-message">{{.Content}}</div>
+                    </div>
+                    {{end}}
+                {{end}}
+            </div>
+
+            <!-- Botão de Scroll -->
+            <button onclick="scrollToBottom('chat-stream')" 
+                    class="absolute bottom-6 right-6 bg-blue-500/20 hover:bg-blue-500/40 text-blue-400 p-2 rounded-full border border-blue-500/30 transition-all opacity-0 group-hover:opacity-100 z-50 shadow-lg shadow-black/50 overflow-hidden">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </button>
+        </section>
+        
+        <!-- Direita: Control Stack -->
+        <div class="col-span-4 flex flex-col gap-4 overflow-hidden">
+            
+            <!-- Box 1: Project Identity -->
+            <section id="box-project" class="h-24 bento-island p-5 flex flex-col justify-center relative shadow-emerald-900/5 transition-all duration-300 overflow-hidden">
+                <div class="flex items-center justify-between mb-1">
+                    <div class="text-[9px] font-mono font-bold text-slate-600 uppercase tracking-widest">Project Identifier</div>
+                    <button onclick="toggleBox('box-project')" class="text-slate-600 hover:text-white transition-colors">
+                        <svg class="w-3 h-3 arrow-toggle transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </div>
+                <div class="box-content flex items-center justify-between gap-4">
+                    <input type="text" 
+                           name="project_name" 
+                           value="{{.Project}}" 
+                           class="text-lg font-bold text-white bg-transparent border-none outline-none focus:ring-0 w-full truncate"
+                           hx-post="/update-project-name"
+                           hx-trigger="change, keyup[key=='Enter']"
+                           hx-swap="none">
+                    <div class="flex items-center gap-2 px-2 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded text-[8px] font-bold text-emerald-500 uppercase shrink-0">
+                        <span class="w-1 h-1 bg-emerald-500 rounded-full animate-pulse"></span>
+                        {{.Phase}}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Box 2: Tech Specs -->
+            <section id="box-specs" class="h-1/3 bento-island flex flex-col overflow-hidden min-h-0 transition-all duration-300">
+                <div class="p-4 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-1.5 h-1.5 bg-amber-500 rounded-full led-pulse text-amber-500"></div>
+                        <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-amber-500">Technical Specifications</h2>
+                    </div>
+                    <button onclick="toggleBox('box-specs')" class="text-slate-600 hover:text-amber-500 transition-colors">
+                        <svg class="w-3 h-3 arrow-toggle transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                </div>
+                <div class="box-content flex-1 flex flex-col">
+                    <textarea id="objectives-textarea" name="objectives" 
+                              placeholder="Dite as especificações técnicas, CEO..." 
+                              class="flex-1 p-5 bg-transparent border-none outline-none text-[10px] font-mono text-slate-400 leading-relaxed italic scrollbar-hide resize-none focus:ring-1 focus:ring-amber-500/20 w-full"
+                              hx-post="/update-objectives"
+                              hx-trigger="change, keyup changed delay:1s"
+                              hx-swap="none">{{.AlignedObjectives}}</textarea>
+                </div>
+            </section>
+
+            <!-- Box 3: CEO Direct Link -->
+            <section id="box-ceo" class="flex-1 bento-island flex flex-col overflow-hidden border-emerald-500/30 transition-all duration-300 relative group">
+                <div class="p-4 border-b border-emerald-500/10 bg-emerald-500/[0.02] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full led-pulse text-emerald-500"></div>
+                        <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-emerald-500">CEO Command Interface</h2>
+                    </div>
+                    <!-- Font Controls -->
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="changeFontSize(-1)" class="w-6 h-6 flex items-center justify-center rounded bg-white/5 border border-white/5 hover:bg-emerald-500/20 hover:border-emerald-500/30 text-[9px] text-slate-500 hover:text-emerald-400 transition-all font-mono">-A</button>
+                        <button onclick="changeFontSize(1)" class="w-6 h-6 flex items-center justify-center rounded bg-white/5 border border-white/5 hover:bg-emerald-500/20 hover:border-emerald-500/30 text-[9px] text-slate-500 hover:text-emerald-400 transition-all font-mono">+A</button>
+                    </div>
+                </div>
+                
+                <div id="ceo-chat-stream" class="flex-1 overflow-y-auto p-5 space-y-5">
+                    {{range .Messages}}
+                        {{if eq .Room "ceo"}}
+                        <div class="flex flex-col {{if eq .Agent "CEO"}}items-end{{else}}items-start{{end}} group/msg">
+                            <div class="flex items-center gap-2 mb-1.5 {{if eq .Agent "CEO"}}flex-row-reverse{{end}}">
+                                <span class="text-[9px] font-bold uppercase tracking-widest {{if eq .Agent "CEO"}}text-white{{else}}text-emerald-500{{end}} opacity-50 group-hover/msg:opacity-100 transition-opacity">{{.Agent}}</span>
+                                <span class="text-[7px] font-mono opacity-20">{{.Time}}</span>
+                            </div>
+                            <div class="max-w-[85%] {{if eq .Agent "CEO"}}bg-emerald-600/10 border-emerald-500/20 text-emerald-50{{else}}bg-slate-800/40 border-slate-700/50 text-slate-300{{end}} p-3 rounded-xl border ceo-bubble leading-relaxed shadow-sm font-sans">
+                                {{.Content}}
+                            </div>
+                        </div>
+                        {{end}}
+                    {{end}}
+                </div>
+
+                <!-- Botão de Scroll CEO -->
+                <button onclick="scrollToBottom('ceo-chat-stream')" 
+                        class="absolute bottom-32 right-6 bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-400 p-2 rounded-full border border-emerald-500/30 transition-all opacity-0 group-hover:opacity-100 z-50 shadow-lg shadow-black/50 overflow-hidden">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                    </svg>
+                </button>
+
+                <div class="p-4 bg-black/40 border-t border-white/5">
+                    <!-- Botões de Controle de Equipe -->
+                    <div class="flex gap-2 mb-4">
+                        <button hx-post="/start-agents" hx-swap="none" class="flex-1 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/30 text-emerald-400 rounded text-[9px] font-bold uppercase tracking-widest transition-all">
+                            ▶️ Iniciar Equipe
+                        </button>
+                        <button hx-post="/stop-agents" hx-swap="none" class="flex-1 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/30 text-rose-400 rounded text-[9px] font-bold uppercase tracking-widest transition-all">
+                            🛑 Parar Equipe
+                        </button>
+                    </div>
+
+                    <div class="relative flex items-center mb-3">
+                        <input type="text" 
+                               name="prompt" 
+                               placeholder="Execute command..." 
+                               class="w-full bg-slate-950/50 border border-slate-800 rounded-lg py-3 px-4 text-xs text-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30 outline-none transition-all placeholder:text-slate-700 font-mono"
+                               hx-post="/command" 
+                               hx-trigger="keyup[key=='Enter']" 
+                               hx-swap="none"
+                               hx-on::after-request="this.value=''">
+                        <div class="absolute right-3 flex items-center gap-1 opacity-20">
+                            <span class="text-[7px] font-mono">CMD +</span>
+                            <kbd class="text-[8px] bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 text-slate-400 font-mono text-[6px]">ENT</kbd>
+                        </div>
+                    </div>
+
+                    <div id="build-action">
+                        <div class="flex flex-col gap-2">
+                            <div class="w-full py-3 bg-emerald-600/10 border border-emerald-500/20 text-emerald-400 rounded-lg text-[9px] font-bold text-center uppercase tracking-[0.3em] animate-pulse">
+                                🚀 PRODUCTION SYSTEM ONLINE (FAST MODE)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
+

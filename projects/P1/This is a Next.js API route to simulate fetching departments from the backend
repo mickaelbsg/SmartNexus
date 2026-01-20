@@ -1,0 +1,17 @@
+// In a real application, this would fetch from the Go backend.
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  const departments = [
+    { id: "1", name: "TI" },
+    { id: "2", name: "Marketing" },
+    { id: "3", name: "RH" },
+    { id: "4", name: "Vendas" },
+    { id: "5", name: "Financeiro" },
+  ];
+
+  // Simula um delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+
+  return NextResponse.json(departments);
+}

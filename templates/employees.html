@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartNexus | Funcionários</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .bento-island {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 1);
+            border-radius: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 h-screen flex flex-col overflow-hidden">
+    
+    <!-- Navbar -->
+    <header class="h-14 border-b border-white/5 flex items-center justify-between px-8 bg-black/40 backdrop-blur-xl z-50">
+        <div class="flex items-center gap-10">
+            <div class="font-bold text-lg tracking-tighter text-emerald-500">SMART<span class="text-white">NEXUS</span> <span class="text-[8px] text-slate-600 ml-1 font-mono tracking-normal">V0.1.0</span></div>
+            <div class="flex items-center gap-4 px-4 border-l border-white/10 ml-2">
+                <span class="text-[9px] font-mono text-slate-500 uppercase">Active Unit:</span>
+                <select onchange="window.location.href='/select-project?id=' + this.value" 
+                        class="bg-white/5 border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono text-emerald-400 outline-none focus:border-emerald-500/50">
+                    {{$currentID := .ProjectID}}
+                    {{range .AllProjects}}
+                    <option value="{{.ID}}" {{if eq .ID $currentID}}selected{{end}}>{{.Name}} ({{.ID}})</option>
+                    {{end}}
+                </select>
+                <a href="/projects" class="text-slate-600 hover:text-emerald-500" title="Gerenciar Projetos">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </a>
+            </div>
+            <nav class="hidden md:flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-slate-500">
+                <a href="/" class="hover:text-emerald-400 transition-colors">War Room</a>
+                <a href="/projects" class="hover:text-emerald-400 transition-colors">Projetos</a>
+                <a href="/employees" class="hover:text-emerald-400 transition-colors text-emerald-400">Funcionários</a>
+                <a href="/jarvs" class="hover:text-blue-400 transition-colors">JARVS</a>
+                <a href="/settings" class="hover:text-emerald-400 transition-colors">Configurações</a>
+            </nav>
+        </div>
+        <div class="text-[10px] font-mono text-slate-600 uppercase tracking-widest hidden lg:block">
+            System Status: <span class="text-emerald-500 animate-pulse">Online</span>
+        </div>
+    </header>
+    
+    <main class="flex-1 p-4 grid grid-cols-12 gap-4 overflow-hidden bg-black">
+        
+        <!-- Lista de Funcionários -->
+        <section class="col-span-8 bento-island flex flex-col overflow-hidden">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-tight">Equipe de Elite</h1>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-1 font-mono">Gerencie os especialistas de IA</p>
+                </div>
+            </div>
+
+            <div class="flex-1 p-6 overflow-y-auto space-y-4">
+                {{range .Employees}}
+                <div class="p-6 bg-slate-900/40 border border-white/5 rounded-2xl flex flex-col gap-4">
+                    <form action="/update-employee" method="POST" class="grid grid-cols-12 gap-4">
+                        <input type="hidden" name="id" value="{{.ID}}">
+                        
+                        <div class="col-span-4 flex flex-col gap-1">
+                            <label class="text-[9px] font-mono text-slate-500 uppercase">Nome</label>
+                            <input type="text" name="name" value="{{.Name}}" class="bg-black/40 border border-white/10 rounded-lg p-2 text-sm text-white focus:border-blue-500 outline-none">
+                        </div>
+
+                        <div class="col-span-4 flex flex-col gap-1">
+                            <label class="text-[9px] font-mono text-slate-500 uppercase">Profissão</label>
+                            <input type="text" name="profession" value="{{.Profession}}" class="bg-black/40 border border-white/10 rounded-lg p-2 text-sm text-white focus:border-blue-500 outline-none">
+                        </div>
+
+                        <div class="col-span-4 flex flex-col gap-1">
+                            <label class="text-[9px] font-mono text-slate-500 uppercase">Especialidade</label>
+                            <input type="text" name="specialty" value="{{.Specialty}}" class="bg-black/40 border border-white/10 rounded-lg p-2 text-sm text-white focus:border-blue-500 outline-none">
+                        </div>
+
+                        <div class="col-span-10 flex flex-col gap-1">
+                            <label class="text-[9px] font-mono text-slate-500 uppercase">Comportamento (System Prompt)</label>
+                            <textarea name="behavior" class="bg-black/40 border border-white/10 rounded-lg p-3 text-xs text-blue-100/70 h-24 resize-none focus:border-blue-500 outline-none font-mono">{{.Behavior}}</textarea>
+                        </div>
+
+                        <div class="col-span-2 flex flex-col gap-1">
+                            <label class="text-[9px] font-mono text-slate-500 uppercase">Cor (Tailwind)</label>
+                            <input type="text" name="color" value="{{.Color}}" class="bg-black/40 border border-white/10 rounded-lg p-2 text-xs text-white focus:border-blue-500 outline-none" placeholder="text-blue-400">
+                        </div>
+
+                        <div class="col-span-12 flex justify-end gap-3 mt-2">
+                            <a href="/delete-employee?id={{.ID}}" class="px-4 py-2 bg-red-500/10 text-red-500 border border-red-500/20 rounded-lg text-[10px] font-bold uppercase hover:bg-red-500/20 transition-all">Excluir</a>
+                            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg text-[10px] font-bold uppercase hover:bg-blue-500 transition-all">Salvar Alterações</button>
+                        </div>
+                    </form>
+                </div>
+                {{end}}
+            </div>
+        </section>
+
+        <!-- Novo Funcionário -->
+        <aside class="col-span-4 bento-island p-6 flex flex-col gap-6">
+            <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-blue-400">Contratar Novo Especialista</h2>
+            
+            <form action="/create-employee" method="POST" class="flex flex-col gap-4">
+                <div class="flex flex-col gap-1">
+                    <label class="text-[9px] font-mono text-slate-500 uppercase">Nome Completo</label>
+                    <input type="text" name="name" placeholder="Ex: Sheldon" required class="bg-slate-950 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none">
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="text-[9px] font-mono text-slate-500 uppercase">Profissão</label>
+                    <input type="text" name="profession" placeholder="Ex: Senior Security Researcher" class="bg-slate-950 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none">
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="text-[9px] font-mono text-slate-500 uppercase">Especialidade Principal</label>
+                    <input type="text" name="specialty" placeholder="Ex: Cybersecurity & Encryption" class="bg-slate-950 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none">
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="text-[9px] font-mono text-slate-500 uppercase">Comportamento (Personalidade da IA)</label>
+                    <textarea name="behavior" placeholder="Defina como este especialista deve agir e quais prompts usar..." class="bg-slate-950 border border-white/10 rounded-xl p-3 text-xs text-white h-32 resize-none focus:border-blue-500 outline-none font-mono"></textarea>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="text-[9px] font-mono text-slate-500 uppercase">Cor da Interface (Tailwind Class)</label>
+                    <select name="color" class="bg-slate-950 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none appearance-none cursor-pointer">
+                        <option value="text-blue-400">Azul (Padrão)</option>
+                        <option value="text-purple-400">Roxo (Pixel)</option>
+                        <option value="text-emerald-400">Verde (Gopher)</option>
+                        <option value="text-amber-400">Âmbar</option>
+                        <option value="text-rose-400">Rosa</option>
+                        <option value="text-cyan-400">Ciano</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="mt-4 px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg shadow-blue-900/20 transition-all active:scale-95">
+                    Contratar Agente
+                </button>
+            </form>
+
+            <div class="mt-auto p-4 bg-blue-500/5 rounded-xl border border-blue-500/10 italic text-[10px] text-slate-500">
+                "Cada agente adicionado participará da sequência de análise na War Room respeitando a ordem de contratação."
+            </div>
+        </aside>
+
+    </main>
+
+</body>
+</html>

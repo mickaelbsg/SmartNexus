@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartNexus | Configurações</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .bento-island {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 41, 59, 1);
+            border-radius: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-[#020617] text-slate-200 h-screen flex flex-col overflow-hidden">
+    
+    <!-- Navbar -->
+    <header class="h-14 border-b border-white/5 flex items-center justify-between px-8 bg-black/40 backdrop-blur-xl z-50">
+        <div class="flex items-center gap-10">
+            <div class="font-bold text-lg tracking-tighter text-emerald-500">SMART<span class="text-white">NEXUS</span> <span class="text-[8px] text-slate-600 ml-1 font-mono tracking-normal">V0.1.0</span></div>
+            <div class="flex items-center gap-4 px-4 border-l border-white/10 ml-2">
+                <span class="text-[9px] font-mono text-slate-500 uppercase">Active Unit:</span>
+                <select onchange="window.location.href='/select-project?id=' + this.value" 
+                        class="bg-white/5 border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono text-emerald-400 outline-none focus:border-emerald-500/50">
+                    {{$currentID := .ProjectID}}
+                    {{range .AllProjects}}
+                    <option value="{{.ID}}" {{if eq .ID $currentID}}selected{{end}}>{{.Name}} ({{.ID}})</option>
+                    {{end}}
+                </select>
+                <a href="/projects" class="text-slate-600 hover:text-emerald-500" title="Gerenciar Projetos">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </a>
+            </div>
+            <nav class="hidden md:flex gap-8 text-[10px] uppercase tracking-[0.2em] font-bold text-slate-500">
+                <a href="/" class="hover:text-emerald-400 transition-colors">War Room</a>
+                <a href="/projects" class="hover:text-emerald-400 transition-colors">Projetos</a>
+                <a href="/employees" class="hover:text-emerald-400 transition-colors">Funcionários</a>
+                <a href="/jarvs" class="hover:text-blue-400 transition-colors">JARVS</a>
+                <a href="/settings" class="hover:text-emerald-400 transition-colors text-emerald-400">Configurações</a>
+            </nav>
+        </div>
+        <div class="text-[10px] font-mono text-slate-600 uppercase tracking-widest hidden lg:block">
+            System Status: <span class="text-emerald-500 animate-pulse">Online</span>
+        </div>
+    </header>
+    
+    <main class="flex-1 p-4 grid grid-cols-12 gap-4 overflow-hidden bg-black">
+        <!-- Sidebar de Configurações -->
+        <aside class="col-span-3 bento-island p-6 flex flex-col gap-2">
+            <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-slate-500 mb-4 px-2">Sistema / Settings</h2>
+            
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-bold transition-all">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                API LLM (Cérebro)
+            </a>
+            
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-slate-400 text-[11px] font-medium transition-all opacity-50 cursor-not-allowed">
+                <span class="w-1.5 h-1.5 bg-slate-700 rounded-full"></span>
+                Interface (UI/UX)
+            </a>
+
+            <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 text-slate-400 text-[11px] font-medium transition-all opacity-50 cursor-not-allowed">
+                <span class="w-1.5 h-1.5 bg-slate-700 rounded-full"></span>
+                Segurança & Chaves
+            </a>
+        </aside>
+
+        <!-- Área de Conteúdo -->
+        <section class="col-span-9 bento-island flex flex-col overflow-hidden relative">
+            <div class="p-6 border-b border-white/5 bg-white/[0.02] flex justify-between items-center">
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-tight">Configurações de API LLM</h1>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest mt-1 font-mono">Defina os parâmetros de inteligência do sistema</p>
+                </div>
+            </div>
+
+            <div class="flex-1 p-8 overflow-y-auto">
+                <form hx-post="/save-settings" hx-target="#save-result" class="max-w-2xl space-y-8">
+                    <div id="save-result"></div>
+                    <div class="grid grid-cols-2 gap-8">
+                        <!-- Seleção de Cérebro Funcionários -->
+                        <div class="col-span-2 space-y-2">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-500">Inteligência Operacional (Funcionários)</label>
+                            <select name="active_brain" id="active_brain" onchange="toggleProvider('active_brain', 'op-groq', 'op-gemini', 'op-lmstudio')" 
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white focus:border-emerald-500 outline-none transition-all appearance-none cursor-pointer">
+                                <option value="groq" {{if eq .ActiveBrain "groq"}}selected{{end}}>Groq (Alta Performance)</option>
+                                <option value="gemini" {{if eq .ActiveBrain "gemini"}}selected{{end}}>Google - Gemini (Contexto Expandido)</option>
+                                <option value="lmstudio" {{if eq .ActiveBrain "lmstudio"}}selected{{end}}>LM Studio (Local / Offline)</option>
+                            </select>
+                            <p class="text-[9px] text-slate-600 italic">O cérebro ativo será utilizado por todos os agentes da War Room.</p>
+                        </div>
+
+                        <!-- GRUPO OPERACIONAL: GROQ -->
+                        <div id="op-groq" class="col-span-2 grid grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Modelo Groq (Funcionários)</label>
+                                <select name="groq_model" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-emerald-500 outline-none">
+                                    <option value="llama-3.3-70b-versatile" {{if eq .GroqModel "llama-3.3-70b-versatile"}}selected{{end}}>llama-3.3-70b-versatile</option>
+                                    <option value="llama-3.1-8b-instant" {{if eq .GroqModel "llama-3.1-8b-instant"}}selected{{end}}>llama-3.1-8b-instant</option>
+                                    <option value="groq/compound" {{if eq .GroqModel "groq/compound"}}selected{{end}}>groq/compound</option>
+                                    <option value="groq/compound-mini" {{if eq .GroqModel "groq/compound-mini"}}selected{{end}}>groq/compound-mini</option>
+                                    <option value="mixtral-8x7b-32768" {{if eq .GroqModel "mixtral-8x7b-32768"}}selected{{end}}>mixtral-8x7b-32768</option>
+                                    <option value="qwen/qwen3-32b" {{if eq .GroqModel "qwen/qwen3-32b"}}selected{{end}}>qwen/qwen3-32b</option>
+                                    <option value="openai/gpt-oss-120b" {{if eq .GroqModel "openai/gpt-oss-120b"}}selected{{end}}>openai/gpt-oss-120b</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Groq API Key (Funcionários)</label>
+                                <input type="password" name="groq_key" value="{{.GroqKey}}" placeholder="gsk_..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- GRUPO OPERACIONAL: GEMINI -->
+                        <div id="op-gemini" class="col-span-2 grid grid-cols-2 gap-8 hidden">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Modelo Gemini (Funcionários)</label>
+                                <select name="gemini_model" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-emerald-500 outline-none">
+                                    <option value="gemini-2.0-flash" {{if eq .GeminiModel "gemini-2.0-flash"}}selected{{end}}>gemini-2.0-flash</option>
+                                    <option value="gemini-2.5-flash" {{if eq .GeminiModel "gemini-2.5-flash"}}selected{{end}}>gemini-2.5-flash</option>
+                                    <option value="gemini-2.5-pro" {{if eq .GeminiModel "gemini-2.5-pro"}}selected{{end}}>gemini-2.5-pro</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Gemini API Key (Funcionários)</label>
+                                <input type="password" name="gemini_key" value="{{.GeminiKey}}" placeholder="AIza..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- GRUPO OPERACIONAL: LM STUDIO -->
+                        <div id="op-lmstudio" class="col-span-2 grid grid-cols-2 gap-8 hidden">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-500">Endpoint Local (LM Studio)</label>
+                                <input type="text" name="lmstudio_url" value="{{.LmStudioUrl}}" placeholder="http://192.168.1.XX:1234/v1" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-emerald-500 outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-500">ID do Modelo Local</label>
+                                <input type="text" name="lmstudio_model" value="{{.LmStudioModel}}" placeholder="meta-llama-3-8b-instruct" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- DIVISOR JARVS -->
+                        <div class="col-span-2 pt-4 border-t border-white/5">
+                            <h3 class="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-400">Configurações Específicas: JARVS</h3>
+                        </div>
+
+                        <!-- Seleção de Cérebro JARVS -->
+                        <div class="col-span-2 space-y-2">
+                            <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-blue-500">Cérebro do JARVS (Assistente)</label>
+                            <select name="jarvs_active_brain" id="jarvs_active_brain" onchange="toggleProvider('jarvs_active_brain', 'jarvs-groq', 'jarvs-gemini', 'jarvs-lmstudio')"
+                                    class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white focus:border-blue-500 outline-none transition-all appearance-none cursor-pointer">
+                                <option value="groq" {{if eq .JarvsActiveBrain "groq"}}selected{{end}}>Groq</option>
+                                <option value="gemini" {{if eq .JarvsActiveBrain "gemini"}}selected{{end}}>Google - Gemini</option>
+                                <option value="lmstudio" {{if eq .JarvsActiveBrain "lmstudio"}}selected{{end}}>LM Studio (Local)</option>
+                            </select>
+                        </div>
+
+                        <!-- GRUPO JARVS: GROQ -->
+                        <div id="jarvs-groq" class="col-span-2 grid grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Modelo Groq (JARVS)</label>
+                                <select name="jarvs_groq_model" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-blue-500 outline-none">
+                                    <option value="llama-3.3-70b-versatile" {{if eq .JarvsGroqModel "llama-3.3-70b-versatile"}}selected{{end}}>llama-3.3-70b-versatile</option>
+                                    <option value="llama-3.1-8b-instant" {{if eq .JarvsGroqModel "llama-3.1-8b-instant"}}selected{{end}}>llama-3.1-8b-instant</option>
+                                    <option value="groq/compound" {{if eq .JarvsGroqModel "groq/compound"}}selected{{end}}>groq/compound</option>
+                                    <option value="groq/compound-mini" {{if eq .JarvsGroqModel "groq/compound-mini"}}selected{{end}}>groq/compound-mini</option>
+                                    <option value="mixtral-8x7b-32768" {{if eq .JarvsGroqModel "mixtral-8x7b-32768"}}selected{{end}}>mixtral-8x7b-32768</option>
+                                    <option value="qwen/qwen3-32b" {{if eq .JarvsGroqModel "qwen/qwen3-32b"}}selected{{end}}>qwen/qwen3-32b</option>
+                                    <option value="openai/gpt-oss-120b" {{if eq .JarvsGroqModel "openai/gpt-oss-120b"}}selected{{end}}>openai/gpt-oss-120b</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Groq API Key (JARVS)</label>
+                                <input type="password" name="jarvs_groq_key" value="{{.JarvsGroqKey}}" placeholder="gsk_..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- GRUPO JARVS: GEMINI -->
+                        <div id="jarvs-gemini" class="col-span-2 grid grid-cols-2 gap-8 hidden">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Modelo Gemini (JARVS)</label>
+                                <select name="jarvs_gemini_model" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-blue-500 outline-none">
+                                    <option value="gemini-2.0-flash" {{if eq .JarvsGeminiModel "gemini-2.0-flash"}}selected{{end}}>gemini-2.0-flash</option>
+                                    <option value="gemini-2.5-flash" {{if eq .JarvsGeminiModel "gemini-2.5-flash"}}selected{{end}}>gemini-2.5-flash</option>
+                                    <option value="gemini-2.5-pro" {{if eq .JarvsGeminiModel "gemini-2.5-pro"}}selected{{end}}>gemini-2.5-pro</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Gemini API Key (JARVS)</label>
+                                <input type="password" name="jarvs_gemini_key" value="{{.JarvsGeminiKey}}" placeholder="AIza..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- GRUPO JARVS: LM Studio -->
+                        <div id="jarvs-lmstudio" class="col-span-2 grid grid-cols-2 gap-8 hidden">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-blue-500">Endpoint Local (JARVS LM Studio)</label>
+                                <input type="text" name="jarvs_lmstudio_url" value="{{.JarvsLmStudioUrl}}" placeholder="http://192.168.1.XX:1234/v1" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-blue-500 outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-blue-500">ID do Modelo Local</label>
+                                <input type="text" name="jarvs_lmstudio_model" value="{{.JarvsLmStudioModel}}" placeholder="meta-llama-3-8b-instruct" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- DIVISOR BUSCA -->
+                        <div class="col-span-2 pt-4 border-t border-white/5">
+                            <h3 class="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-500">Conectividade: Busca na Internet</h3>
+                        </div>
+
+                        <div class="col-span-2 grid grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Tavily API Key (Recomendado)</label>
+                                <input type="password" name="tavily_key" value="{{.TavilyKey}}" placeholder="tvly-..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-amber-500 outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">Serper.dev Key (Google Alternative)</label>
+                                <input type="password" name="serper_key" value="{{.SerperKey}}" placeholder="sua_chave_aqui" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-[13px] text-white font-mono focus:border-amber-500 outline-none">
+                            </div>
+                            <div class="col-span-2 p-4 bg-amber-500/5 border border-amber-500/10 rounded-xl text-[10px] text-amber-200/50 italic">
+                                * Nota: Se nenhuma chave for fornecida, o sistema usará o DuckDuckGo (Gratuito) como modo de contingência.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-8 border-t border-white/5 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                            Proteção de dados ativa via SQLite AES (Mock)
+                        </div>
+                        <button type="submit" class="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg shadow-emerald-900/20 transition-all active:scale-95">
+                            Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleProvider(selectId, groqId, geminiId, lmstudioId) {
+            const select = document.getElementById(selectId);
+            const groqDiv = document.getElementById(groqId);
+            const geminiDiv = document.getElementById(geminiId);
+            const lmstudioDiv = document.getElementById(lmstudioId);
+            
+            // Logica reset
+            groqDiv.classList.add('hidden');
+            geminiDiv.classList.add('hidden');
+            lmstudioDiv.classList.add('hidden');
+
+            if (select.value === 'groq') {
+                groqDiv.classList.remove('hidden');
+            } else if (select.value === 'gemini') {
+                geminiDiv.classList.remove('hidden');
+            } else if (select.value === 'lmstudio') {
+                lmstudioDiv.classList.remove('hidden');
+            }
+        }
+
+        // Inicializar visibilidade correta no load
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleProvider('active_brain', 'op-groq', 'op-gemini', 'op-lmstudio');
+            toggleProvider('jarvs_active_brain', 'jarvs-groq', 'jarvs-gemini', 'jarvs-lmstudio');
+        });
+    </script>
+</body>
+</html>

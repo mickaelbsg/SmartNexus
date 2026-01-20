@@ -1,0 +1,14 @@
+# Jarvis Git-Guard Default
+.env
+*.log
+node_modules/
+vendor/
+.bin/
+dist/
+build/
+.data/
+*.exe
+*.dll
+*.so
+*.mkv
+*.mp4
